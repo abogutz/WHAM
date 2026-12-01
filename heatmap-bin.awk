@@ -71,7 +71,7 @@ BEGIN{
 		}
 		methyl=methyl/(methyl+unmethyl);
 		for(x=binSize; x<=1; x+=binSize) {
-			if(methyl >= x-binSize && methyl <= x) {
+			if((methyl == 0 || methyl > x-binSize) && methyl <= x) {
 				file="bin"(x*100);
 				print $3, start, end, methyl > file;
 				break;
