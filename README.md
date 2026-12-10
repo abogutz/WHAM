@@ -21,7 +21,7 @@ conda env create -f environment.yml
 conda activate wham
 ```
 
-**Apple Silicon (osx-arm64):** some UCSC tools (`ucsc-*`) are only built for osx-64 on bioconda. If conda cannot find them, create the env under the osx-64 subdir (runs via Rosetta 2) using this trick:
+**Apple Silicon (osx-arm64):** some UCSC tools (`ucsc-*`) or `epialleleR` (optional)   are only built for osx-64 on bioconda. If conda cannot find them, create the env under the osx-64 subdir (runs via Rosetta 2) using this trick:
 ```bash
 CONDA_SUBDIR=osx-64 conda env create -f environment.yml
 ```
@@ -68,6 +68,8 @@ paired mates are automatically combined. Output is written to
 | `-s` | Scratch directory | a temp folder created beside the input BAM |
 | `-t` | Number of threads | SLURM allocation, else all cores |
 | `-q` | Minimum mapping quality | 40 |
+| `-x` | Perform bismark deduplication for PCR duplicates. | off |
+| `-y` | Perform bismark filtering of low conversion efficiency. Enter the number of methylated calls in non-CG context per read to filter out. | off |
 | `-C` | Minimum CpGs per read | 4 |
 | `-G` | Genome bin size for Diptest | 100 |
 | `-H` | Genome bin size for Heatmap | 25 |
@@ -78,7 +80,9 @@ paired mates are automatically combined. Output is written to
 | `-l` | Skip lollipop track | on |
 | `-m` | Skip heatmap track | on |
 | `-D` | Skip diptest track | on |
-| `-b` | Reference BED file (runs ONLY diptest over these regions) | |
+| `-b` | Reference BED file (runs ONLY diptest over these regions) | none |
+| `-f` | Perform CHH methylation analysis | off |
+| `-g` | Perform CHG methylation analysis | off |
 | `-d` | Check dependencies and exit | |
 | `-h` | Full help | |
 
@@ -134,8 +138,12 @@ chr19   39920   39921   100
 ...
 ```
 
+## Workflow
+![WHAM workflow](WHAM_flowchart.png)
+**WHAM workflow**: Optional parameters and their default values are shown. 
+
 ## Screenshots
-![Example output screenshots](WHAM_4loci.png)
+![Example output screenshot 1](WHAM_4loci.png)
 
 **Left**: Mest shows intermediate 5mC levels, but a bimodal distribution of read-level 5mC levels and clear fully methylated and fully unmethylated reads. This is a known imprinted locus, reflecting stable parental allele-specific 5mC. 
 
@@ -145,5 +153,18 @@ chr19   39920   39921   100
 
 **Right**: A nearby fully unmethylated CpG island promoter. 
 
+![Example output screenshot 2](rrbs_example.png)
+**Non-model organism RRBS** showing a locus with DNA methylation patterns consistent with genomic imprinting. Parental allele-resolved data is required to confirm imprinting status of the locus.
+
+
+## Using minibwa or BSMap instead of Bismark
+The helper script `annotate_XM_bam.R` converts `minibwa --meth` or `BSMap`-aligned DNA methylation bams to a Bismark-like format compatible with WHAM. 
+```bash
+Rscript annotate_XM_bam.R -i align.bam -o align.xm.bam -g genome.fa
+```
+requires `epialleleR::callMethylation()` 
+
+
+
 ### Reference
-bioRxiv here
+reference here
